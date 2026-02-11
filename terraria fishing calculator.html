@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Terraria Crate & Fishing Calculator</title>
+<style>
+    :root {
+        --bg: #f4f6f8;
+        --card: #ffffff;
+        --text: #2c3e50;
+        --accent: #3498db;
+        --accent-hover: #2980b9;
+        --success: #27ae60;
+        --border: #e1e8ed;
+        --luck: #f1c40f;
+        --lava: #e74c3c;
+        --blood: #c0392b;
+        --cave: #7f8c8d;
+    }
+    
+    @media (prefers-color-scheme: dark) {
+        :root {
+            --bg: #121212;
+            --card: #1e1e1e;
+            --text: #ecf0f1;
+            --accent: #5dade2;
+            --success: #2ecc71;
+            --border: #333;
+            --blood: #e74c3c;
+            --cave: #95a5a6;
+        }
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        margin: 0;
+        padding: 20px;
+        line-height: 1.5;
+    }
+
+    .container {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    h1 {
+        text-align: center;
+        font-weight: 800;
+        margin-bottom: 20px;
+        letter-spacing: -0.5px;
+    }
+
+    .card {
+        background: var(--card);
+        border-radius: 16px;
+        padding: 24px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        margin-bottom: 20px;
+        border: 1px solid var(--border);
+    }
+
+    .section-title {
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        color: var(--accent);
+        font-weight: 700;
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .input-group {
+        margin-bottom: 15px;
+        flex: 1;
+        min-width: 0; /* Pro správné fungování flexbox zkracování u textu */
+    }
+    
+    .input-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 6px;
+    }
+
+    .swap-btn {
+        font-size: 10px;
+        color: var(--accent);
+        cursor: pointer;
+        font-weight: 800;
+        text-transform: uppercase;
+        background: rgba(52, 152, 219, 0.1);
+        padding: 4px 8px;
+        border-radius: 6px;
+        transition: background 0.2s;
+    }
+    .swap-btn:hover { background: rgba(52, 152, 219, 0.2); }
+
+    label {
+        font-size: 14px;
+        font-weight: 600;
+        display: block;
+    }
+
+    select, input[type="number"] {
+        width: 100%;
+        padding: 12px 16px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        font-size: 16px;
+        appearance: none;
+        transition: border-color 0.2s;
+        box-sizing: border-box;
+    }
+    select:focus, input:focus {
+        outline: none;
+        border-color: var(--accent);
+    }
+
+    /* --- Custom Select Dropdown UI --- */
+    .custom-select {
+        position: relative;
+        width: 100%;
+        user-select: none;
+    }
+    .selected-item {
+        display: flex;
+        align-items: center;
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: 2px solid var(--border);
+        background: var(--bg);
+        cursor: pointer;
+        transition: border-color 0.2s;
+        height: 48px;
+        box-sizing: border-box;
+    }
+    .selected-item:hover {
+        border-color: var(--accent);
+    }
+    .selected-item img, .dropdown-item img {
+        width: 24px;
+        height: 24px;
+        object-fit: contain;
+        margin-right: 12px;
+        image-rendering: pixelated;
+    }
+    .selected-item span.text {
+        flex-grow: 1;
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--text);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .selected-item span.arrow {
+        font-size: 10px;
+        color: var(--accent);
+        margin-left: 8px;
+    }
+    .dropdown-list {
+        display: none;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        right: 0;
+        background: var(--card);
+        border: 2px solid var(--border);
+        border-radius: 10px;
+        margin-top: 4px;
+        max-height: 280px;
+        overflow-y: auto;
+        z-index: 100;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+    }
+    .dropdown-list.show {
+        display: block;
+    }
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        padding: 8px 16px;
+        cursor: pointer;
+        transition: background 0.2s;
+        border-bottom: 1px solid var(--border);
+    }
+    .dropdown-item:last-child { border-bottom: none; }
+    .dropdown-item:hover { background: rgba(52, 152, 219, 0.1); }
+    .dropdown-item span {
+        font-size: 13px;
+        font-weight: 600;
+    }
+    .dropdown-item span.sub {
+        font-size: 10px;
+        font-weight: 800;
+        margin-left: auto;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(0,0,0,0.05);
+    }
+    .dropdown-item span.sub.blood { color: var(--blood); background: rgba(192, 57, 43, 0.1); }
+    .dropdown-item span.sub.lava { color: var(--lava); background: rgba(231, 76, 60, 0.1); }
+
+    .grid-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(105px, 1fr));
+        gap: 10px;
+    }
+
+    .radio-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-bottom: 15px;
+    }
+
+    .toggle {
+        cursor: pointer;
+        user-select: none;
+        flex: 1;
+        min-width: 90px;
+    }
+    .toggle input { display: none; }
+    
+    .toggle-content {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 6px;
+        background: var(--bg);
+        border: 2px solid var(--border);
+        border-radius: 12px;
+        transition: all 0.2s;
+        text-align: center;
+        height: 100%;
+        box-sizing: border-box;
+    }
+    .toggle-content img {
+        width: 32px;
+        height: 32px;
+        object-fit: contain;
+        margin-bottom: 8px;
+        filter: drop-shadow(0 2px 2px rgba(0,0,0,0.2));
+    }
+    .radio-grid .toggle-content { padding: 8px; }
+    .radio-grid .toggle-content span { font-size: 11px; }
+    .toggle-content span {
+        font-size: 12px;
+        font-weight: 700;
+        line-height: 1.2;
+    }
+    .toggle-content .bonus {
+        font-size: 10px;
+        font-weight: 500;
+        color: var(--accent);
+        margin-top: 3px;
+    }
+    .toggle-content .bonus.multiplier { color: var(--luck); }
+    .toggle-content .bonus.blood { color: var(--blood); }
+    .toggle-content .bonus.cave { color: var(--cave); }
+    
+    .toggle input:checked + .toggle-content {
+        background: rgba(39, 174, 96, 0.1);
+        border-color: var(--success);
+        color: var(--success);
+    }
+    
+    #underground:checked + .toggle-content {
+        background: rgba(127, 140, 141, 0.15);
+        border-color: var(--cave);
+        color: var(--cave);
+    }
+
+    .time-desc {
+        font-size: 9px;
+        color: var(--accent);
+        opacity: 0.8;
+        margin-top: 4px;
+        line-height: 1.2;
+    }
+
+    .blood-card {
+        border: 2px solid var(--blood);
+        background: rgba(192, 57, 43, 0.05);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 15px 24px;
+    }
+
+    .result-card {
+        background: linear-gradient(135deg, #2c3e50, #4ca1af);
+        color: white;
+        text-align: center;
+    }
+    .big-number {
+        font-size: 64px;
+        font-weight: 800;
+        line-height: 1;
+        margin: 10px 0;
+    }
+    
+    .bar-container {
+        display: flex;
+        align-items: center;
+        margin-top: 12px;
+        font-size: 13px;
+        color: rgba(255,255,255,0.9);
+    }
+    .track {
+        flex-grow: 1;
+        background: rgba(0,0,0,0.3);
+        height: 10px;
+        border-radius: 5px;
+        margin: 0 10px;
+        overflow: hidden;
+    }
+    .fill {
+        height: 100%;
+        border-radius: 5px;
+        background: white;
+        transition: width 0.4s ease-out;
+    }
+    .fill.gold { background: #f1c40f; }
+
+    .fish-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        justify-content: center;
+    }
+    .fish-item {
+        background: var(--bg);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px;
+        width: 105px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        transition: transform 0.2s;
+    }
+    .fish-item:hover { transform: translateY(-3px); }
+    .fish-item img {
+        width: 40px;
+        height: 40px;
+        margin-bottom: 5px;
+        image-rendering: pixelated;
+    }
+    .fish-item .chance {
+        font-size: 11px;
+        color: var(--success);
+        margin-top: 4px;
+        font-weight: 800;
+    }
+    .fish-item .chance.lava { color: var(--lava); }
+    .fish-item .chance.blood { color: var(--blood); }
+    .fish-item .fish-only {
+        font-size: 11px;
+        color: var(--accent);
+        margin-top: 4px;
+        font-weight: 800;
+    }
+    
+    .warning {
+        background: #fff3cd;
+        color: #856404;
+        padding: 10px;
+        border-radius: 8px;
+        font-size: 13px;
+        margin-top: 10px;
+        display: none;
+        border: 1px solid #ffeeba;
+    }
+
+    .chum-wrapper {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    .chum-wrapper img {
+        width: 32px;
+        height: 32px;
+        image-rendering: pixelated;
+    }
+</style>
+</head>
+<body onload="initApp()">
+
+<div class="container">
+    <h1>🎣 Terraria Fishing & Crate Farm</h1>
+
+    <div class="card result-card">
+        <div style="font-size: 14px; opacity: 0.8; letter-spacing: 2px;">TOTAL FISHING POWER</div>
+        <div class="big-number" id="total-fp">0</div>
+        
+        <div class="bar-container">
+            <span style="width: 100px; text-align:right; font-weight: bold;">📦 Crate Chance</span>
+            <div class="track"><div id="bar-crate" class="fill gold" style="width: 10%;"></div></div>
+            <span id="val-crate" style="width: 45px; font-weight: bold;">10%</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="section-title">Environment & Depth</span>
+        
+        <div style="display: flex; gap: 10px; align-items: stretch; margin-bottom: 15px;">
+            <div class="input-group" style="margin: 0; flex: 2;">
+                <label>Biome</label>
+                <select id="biome" onchange="handleBiomeChange()">
+                    <option value="Forest">🌲 Forest</option>
+                    <option value="Snow">❄️ Snow</option>
+                    <option value="Desert">🏜️ Desert (Oasis)</option>
+                    <option value="Jungle">🌴 Jungle</option>
+                    <option value="Corruption">🟣 Corruption</option>
+                    <option value="Crimson">🔴 Crimson</option>
+                    <option value="Hallow">🦄 Hallow</option>
+                    <option value="Ocean">🌊 Ocean</option>
+                    <option value="Sky">☁️ Sky (Space)</option>
+                    <option value="Honey">🍯 Honey</option>
+                    <option value="Underworld">🔥 Underworld (Lava)</option>
+                </select>
+            </div>
+            
+            <div style="flex: 1;" id="ug-container">
+                <label class="toggle" style="height: 100%; display:block;" id="ug-label">
+                    <input type="checkbox" id="underground" onchange="update()">
+                    <div class="toggle-content" style="height: 100%;">
+                        <span style="font-size: 20px; margin-bottom: 4px;">⛏️</span>
+                        <span>Underground</span>
+                    </div>
+                </label>
+            </div>
+        </div>
+
+        <div class="grid-buttons">
+            <label class="toggle">
+                <input type="checkbox" id="hardmode" onchange="update()">
+                <div class="toggle-content">
+                    <img src="https://terraria.wiki.gg/images/e/e1/Pwnhammer.png" onerror="this.style.display='none'">
+                    <span>Hardmode</span>
+                    <div class="bonus multiplier">Changes Loot</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="checkbox" id="rain" onchange="update()">
+                <div class="toggle-content">
+                    <img src="https://terraria.wiki.gg/images/9/90/Rain_Cloud.png" onerror="this.style.display='none'">
+                    <span>Rain</span>
+                    <div class="bonus multiplier">×1.2 FP</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="checkbox" id="cloud" onchange="update()">
+                <div class="toggle-content">
+                    <img src="https://terraria.wiki.gg/images/6/62/Cloud.png" onerror="this.style.display='none'">
+                    <span>Cloudy</span>
+                    <div class="bonus multiplier">×1.1 FP</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="checkbox" id="gnome" onchange="update()">
+                <div class="toggle-content">
+                    <img src="https://terraria.wiki.gg/images/b/b2/Garden_Gnome.png" onerror="this.style.display='none'">
+                    <span>Gnome</span>
+                    <div class="bonus multiplier">+0.2 Luck</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="checkbox" id="clover" onchange="update()">
+                <div class="toggle-content">
+                    <img src="https://terraria.wiki.gg/images/1/18/Lucky_Clover.png" onerror="this.style.display='none'">
+                    <span>Lucky Clover</span>
+                    <div class="bonus multiplier">+0.03 Luck</div>
+                </div>
+            </label>
+        </div>
+
+        <span class="section-title" style="margin-top: 20px;">Time</span>
+        <div class="radio-grid">
+            <label class="toggle">
+                <input type="radio" name="time" value="1.3" onchange="update()">
+                <div class="toggle-content">
+                    <span style="font-size:20px; margin-bottom:5px;">🌅</span>
+                    <span>Dawn / Dusk</span>
+                    <div class="time-desc">4:30 AM - 6:00 AM<br>6:00 PM - 7:30 PM</div>
+                    <div class="bonus">+30%</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="radio" name="time" value="1.0" checked onchange="update()">
+                <div class="toggle-content">
+                    <span style="font-size:20px; margin-bottom:5px;">☀️</span>
+                    <span>Normal Time</span>
+                    <div class="time-desc">6:00 AM - 3:00 PM</div>
+                    <div class="bonus">0%</div>
+                </div>
+            </label>
+            <label class="toggle">
+                <input type="radio" name="time" value="0.8" onchange="update()">
+                <div class="toggle-content">
+                    <span style="font-size:20px; margin-bottom:5px;">🕛</span>
+                    <span>Mid-Day / Night</span>
+                    <div class="time-desc">9:00 AM - 3:00 PM<br>7:30 PM - 4:30 AM</div>
+                    <div class="bonus">-20%</div>
+                </div>
+            </label>
+        </div>
+
+        <span class="section-title">Moon Phase</span>
+        <div class="radio-grid">
+            <label class="toggle"><input type="radio" name="moon" value="1.1" onchange="update()"><div class="toggle-content"><span style="font-size:20px;">🌕</span><span>Full Moon</span><div class="bonus">+10%</div></div></label>
+            <label class="toggle"><input type="radio" name="moon" value="1.05" onchange="update()"><div class="toggle-content"><span style="font-size:20px;">🌖</span><span>Gibbous</span><div class="bonus">+5%</div></div></label>
+            <label class="toggle"><input type="radio" name="moon" value="1.0" checked onchange="update()"><div class="toggle-content"><span style="font-size:20px;">🌗</span><span>Quarter</span><div class="bonus">0%</div></div></label>
+            <label class="toggle"><input type="radio" name="moon" value="0.95" onchange="update()"><div class="toggle-content"><span style="font-size:20px;">🌘</span><span>Crescent</span><div class="bonus">-5%</div></div></label>
+            <label class="toggle"><input type="radio" name="moon" value="0.9" onchange="update()"><div class="toggle-content"><span style="font-size:20px;">🌑</span><span>New Moon</span><div class="bonus">-10%</div></div></label>
+        </div>
+    </div>
+
+    <div class="card blood-card">
+        <div style="display: flex; align-items: center; gap: 15px;">
+            <img src="https://terraria.wiki.gg/images/a/a8/Blood_Moon_Monolith.png" width="40" height="40">
+            <div>
+                <div style="font-weight: 800; color: var(--blood); font-size: 18px; letter-spacing: 1px;">BLOOD MOON</div>
+                <div style="font-size: 12px; color: var(--text); opacity: 0.8;">Overrides drops with special enemies & loot</div>
+            </div>
+        </div>
+        <label class="toggle" style="width: 100px; margin: 0;">
+            <input type="checkbox" id="bloodmoon" onchange="update()">
+            <div class="toggle-content" style="padding: 10px; min-height: unset; height: auto;">
+                <span style="font-size: 14px;">ON / OFF</span>
+            </div>
+        </label>
+    </div>
+
+    <div class="card">
+        <span class="section-title">Equipment & Items</span>
+        
+        <div style="display: flex; gap: 10px; margin-bottom: 10px;">
+            <div class="input-group" style="margin-bottom:0;">
+                <div class="input-header">
+                    <label style="margin:0;">Rod Power (%)</label>
+                    <div class="swap-btn" id="btn-rod-swap" onclick="toggleRodMode()">🔄 Manual</div>
+                </div>
+                <input type="number" id="rod" value="50" oninput="update()" style="display:none;">
+                <div class="custom-select" id="rod-preset-container" style="display:block;">
+                    <div class="selected-item" onclick="toggleDropdown('rod-dropdown', event)">
+                        <img src="https://terraria.wiki.gg/images/7/71/Golden_Fishing_Rod.png" id="rod-img" onerror="this.style.display='none'">
+                        <span class="text" id="rod-text">Golden Fishing Rod (50%)</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="dropdown-list" id="rod-dropdown"></div>
+                </div>
+            </div>
+            
+            <div class="input-group" style="margin-bottom:0;">
+                <div class="input-header">
+                    <label style="margin:0;">Bait Power (%)</label>
+                    <div class="swap-btn" id="btn-bait-swap" onclick="toggleBaitMode()">🔄 Manual</div>
+                </div>
+                <input type="number" id="bait" value="50" oninput="update()" style="display:none;">
+                <div class="custom-select" id="bait-preset-container" style="display:block;">
+                    <div class="selected-item" onclick="toggleDropdown('bait-dropdown', event)">
+                        <img src="https://terraria.wiki.gg/images/b/bc/Master_Bait.png" id="bait-img" onerror="this.style.display='none'">
+                        <span class="text" id="bait-text">Master Bait (50%)</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                    <div class="dropdown-list" id="bait-dropdown"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="luck-warn" class="warning" style="margin-top: 0; margin-bottom: 15px;">⚠️ Karma! Using Ladybugs as bait gives you bad Luck and reduces drops.</div>
+
+        <span class="section-title" style="margin-top: 10px;">Boosts & Modifiers</span>
+        <div class="grid-buttons">
+            <label class="toggle"><input type="checkbox" id="hat" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/8/87/Angler_Hat.png"><span>Angler Hat</span><div class="bonus">+5</div></div></label>
+            <label class="toggle"><input type="checkbox" id="vest" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/c/c3/Angler_Vest.png"><span>Angler Vest</span><div class="bonus">+5</div></div></label>
+            <label class="toggle"><input type="checkbox" id="pants" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/3/30/Angler_Pants.png"><span>Angler Pants</span><div class="bonus">+5</div></div></label>
+            <label class="toggle"><input type="checkbox" id="bag" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/2/27/Angler_Tackle_Bag.png"><span>Tackle Bag</span><div class="bonus">+10</div></div></label>
+            <label class="toggle"><input type="checkbox" id="earring" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/0/03/Angler_Earring.png"><span>Earring</span><div class="bonus">+10</div></div></label>
+            <label class="toggle"><input type="checkbox" id="potion" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/e/e5/Fishing_Potion.png"><span>Fishing Pot.</span><div class="bonus">+15</div></div></label>
+            <label class="toggle"><input type="checkbox" id="crate_pot" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/6/61/Crate_Potion.png"><span>Crate Pot.</span><div class="bonus multiplier">10% ➔ 25%</div></div></label>
+            <label class="toggle"><input type="checkbox" id="bobber" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/8/8e/Fishing_Bobber.png"><span>Bobber</span><div class="bonus">+10</div></div></label>
+            <label class="toggle"><input type="checkbox" id="gummy" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/5/5e/Gummy_Worm.png"><span>Gummy Worm</span><div class="bonus">+3</div></div></label>
+            <label class="toggle"><input type="checkbox" id="tipsy" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/1/1a/Ale.png"><span>Ale (Tipsy)</span><div class="bonus">+5</div></div></label>
+            <label class="toggle"><input type="checkbox" id="sit" onchange="update()"><div class="toggle-content"><img src="https://terraria.wiki.gg/images/a/a2/Toilet.png"><span>Toilet</span><div class="bonus">+5</div></div></label>
+        </div>
+
+        <span class="section-title" style="margin-top: 20px;">Chum Bucket Level</span>
+        <div class="chum-wrapper">
+            <img src="https://terraria.wiki.gg/images/6/60/Chum_Bucket.png">
+            <select id="chum" onchange="update()">
+                <option value="0">None</option>
+                <option value="11">1 Bucket (+11)</option>
+                <option value="17">2 Buckets (+17)</option>
+                <option value="20">3 Buckets (+20)</option>
+            </select>
+        </div>
+    </div>
+
+    <div class="card">
+        <span class="section-title">Liquid Body</span>
+        <label>Number of Liquid Blocks (Ocean needs 1000, Honey 50)</label>
+        <input type="number" id="water" value="300" oninput="update()">
+        <div id="water-warn" class="warning">⚠️ Too small! Your Fishing Power suffers a severe penalty.</div>
+    </div>
+
+    <div class="card">
+        <span class="section-title">Drop Chances (Loot Table)</span>
+        <div class="fish-list" id="fish-list">
+            </div>
+    </div>
+
+</div>
+
+<script>
+// --- GLOBALS ---
+let rodMode = 'preset';
+let baitMode = 'preset';
+let selectedRodValue = "50";
+let selectedBaitValue = "50";
+let isTruffleGlobal = false;
+
+// --- DATA ---
+const WIKI = "https://terraria.wiki.gg/images/";
+
+const RODS = [
+    { v: "50", t: "Golden Fishing Rod (50%)", i: "7/71/Golden_Fishing_Rod.png" },
+    { v: "45_lava", t: "Hotline Fishing Hook (45%)", i: "d/db/Hotline_Fishing_Hook.png", sub: "LAVA", c: "lava" },
+    { v: "40", t: "Sitting Duck's Pole (40%)", i: "a/a1/Sitting_Duck%27s_Fishing_Pole.png" },
+    { v: "35", t: "Mechanic's Rod (35%)", i: "c/cc/Mechanic%27s_Rod.png" },
+    { v: "30", t: "Scarab Fishing Rod (30%)", i: "d/de/Scarab_Fishing_Rod.png" },
+    { v: "30", t: "Fiberglass Fishing Pole (30%)", i: "d/dc/Fiberglass_Fishing_Pole.png" },
+    { v: "25_chum", t: "Chum Caster (25%)", i: "e/ec/Chumcaster.png", sub: "BLOOD", c: "blood" },
+    { v: "22", t: "Fleshcatcher (22%)", i: "b/b9/Fleshcatcher.png" },
+    { v: "20", t: "Fisher of Souls (20%)", i: "c/c8/Fisher_of_Souls.png" },
+    { v: "15", t: "Reinforced Fishing Pole (15%)", i: "c/c6/Reinforced_Fishing_Pole.png" },
+    { v: "5", t: "Wood Fishing Pole (5%)", i: "c/ce/Wood_Fishing_Pole.png" }
+];
+
+const BAITS = [
+    { v: "666_truffle", t: "Truffle Worm (666%)", i: "4/4b/Truffle_Worm.png", sub: "DUKE", c: "blood" },
+    { v: "50", t: "Master Bait (50%)", i: "b/bc/Master_Bait.png" },
+    { v: "50", t: "Gold Critters (50%)", i: "9/95/Gold_Worm.png" },
+    { v: "50_ladybug", t: "Gold Ladybug (50%)", i: "9/9e/Gold_Ladybug.png", sub: "BAD LUCK", c: "blood" },
+    { v: "50", t: "Tree Nymph Butterfly (50%)", i: "1/14/Tree_Nymph_Butterfly.png" },
+    { v: "40", t: "Buggy (40%)", i: "d/d3/Buggy.png" },
+    { v: "35", t: "Enchanted Nightcrawler (35%)", i: "d/d5/Enchanted_Nightcrawler.png" },
+    { v: "35_lava", t: "Magma Snail (35%)", i: "4/4e/Magma_Snail.png", sub: "LAVA", c: "lava" },
+    { v: "35", t: "Lightning Bug (35%)", i: "8/8e/Lightning_Bug.png" },
+    { v: "30", t: "Journeyman Bait (30%)", i: "b/b1/Journeyman_Bait.png" },
+    { v: "25_lava", t: "Lavafly (25%)", i: "e/ef/Lavafly.png", sub: "LAVA", c: "lava" },
+    { v: "25", t: "Worm (25%)", i: "5/53/Worm.png" },
+    { v: "25", t: "Sluggy (25%)", i: "a/a3/Sluggy.png" },
+    { v: "20", t: "Firefly (20%)", i: "f/f4/Firefly.png" },
+    { v: "20", t: "Black Dragonfly (20%)", i: "7/7b/Black_Dragonfly.png" },
+    { v: "17_ladybug", t: "Ladybug (17%)", i: "b/b4/Ladybug.png", sub: "BAD LUCK", c: "blood" },
+    { v: "15", t: "Apprentice Bait (15%)", i: "b/b8/Apprentice_Bait.png" },
+    { v: "15_lava", t: "Hell Butterfly (15%)", i: "c/cb/Hell_Butterfly.png", sub: "LAVA", c: "lava" },
+    { v: "15", t: "Grubby (15%)", i: "1/1c/Grubby.png" },
+    { v: "10", t: "Snail / Scorpion (10%)", i: "e/e1/Snail.png" },
+    { v: "5", t: "Grasshopper (5%)", i: "1/1b/Grasshopper.png" }
+];
+
+const DB = {
+    Forest: [ 
+        {n:"Bass", i:"0/03/Bass.png", t:"fish"},
+        {n:"Frog Leg", i:"8/86/Frog_Leg.png", t:"fish"}
+    ],
+    Snow: [ 
+        {n:"Atlantic Cod", i:"6/68/Atlantic_Cod.png", t:"fish"}, 
+        {n:"Frost Minnow", i:"2/23/Frost_Minnow.png", t:"fish"},
+        {n:"Frozen Crate", i:"9/98/Frozen_Crate.png", t:"biome"} 
+    ],
+    Desert: [ 
+        {n:"Flounder", i:"e/e6/Flounder.png", t:"fish", d:"s"}, 
+        {n:"Rock Lobster", i:"4/44/Rock_Lobster.png", t:"fish", d:"s"}, 
+        {n:"Oasis Crate", i:"5/5e/Oasis_Crate.png", t:"biome"} 
+    ],
+    Jungle: [ 
+        {n:"Neon Tetra", i:"b/b2/Neon_Tetra.png", t:"fish"}, 
+        {n:"Double Cod", i:"a/a3/Double_Cod.png", t:"fish", d:"s"}, 
+        {n:"Variegated Lardfish", i:"8/83/Variegated_Lardfish.png", t:"fish", d:"u"},
+        {n:"Jungle Crate", i:"4/42/Jungle_Crate.png", t:"biome"} 
+    ],
+    Corruption: [ 
+        {n:"Ebonkoi", i:"8/8d/Ebonkoi.png", t:"fish"}, 
+        {n:"Corrupt Crate", i:"c/c6/Corrupt_Crate.png", t:"biome"} 
+    ],
+    Crimson: [ 
+        {n:"Crimson Tigerfish", i:"4/4e/Crimson_Tigerfish.png", t:"fish"}, 
+        {n:"Hemopiranha", i:"d/d4/Hemopiranha.png", t:"fish"},
+        {n:"Crimson Crate", i:"7/76/Crimson_Crate.png", t:"biome"} 
+    ],
+    Hallow: [ 
+        {n:"Princess Fish", i:"9/93/Princess_Fish.png", t:"fish"}, 
+        {n:"Prismite", i:"5/51/Prismite.png", t:"fish"},
+        {n:"Chaos Fish", i:"7/71/Chaos_Fish.png", t:"fish", d:"u"},
+        {n:"Hallowed Crate", i:"f/f2/Hallowed_Crate.png", t:"biome"} 
+    ],
+    Ocean: [ 
+        {n:"Red Snapper", i:"e/e4/Red_Snapper.png", t:"fish"}, 
+        {n:"Ocean Crate", i:"2/21/Ocean_Crate.png", t:"biome"} 
+    ],
+    Sky: [ 
+        {n:"Damselfish", i:"5/53/Damselfish.png", t:"fish"}, 
+        {n:"Sky Crate", i:"5/50/Sky_Crate.png", t:"biome"} 
+    ],
+    Honey: [ 
+        {n:"Honeyfin", i:"c/c6/Honeyfin.png", t:"fish"} 
+    ],
+    Underworld: [ 
+        {n:"Flarefin Koi", i:"5/58/Flarefin_Koi.png", t:"fish"}, 
+        {n:"Obsidifish", i:"2/24/Obsidifish.png", t:"fish"}, 
+        {n:"Obsidian Crate", i:"8/84/Obsidian_Crate.png", t:"obsidian"} 
+    ]
+};
+
+const BASE_CRATES = [
+    {n:"Golden Crate", i:"7/70/Golden_Crate.png", t:"golden"},
+    {n:"Iron Crate", i:"3/3d/Iron_Crate.png", t:"iron"},
+    {n:"Wooden Crate", i:"1/16/Wooden_Crate.png", t:"wood"}
+];
+
+const HM_CRATES = {
+    "Wooden Crate": {n:"Pearlwood Crate", i:"d/da/Pearlwood_Crate.png"},
+    "Iron Crate": {n:"Mythril Crate", i:"9/92/Mythril_Crate.png"},
+    "Golden Crate": {n:"Titanium Crate", i:"4/4a/Titanium_Crate.png"},
+    "Jungle Crate": {n:"Bramble Crate", i:"e/e1/Bramble_Crate.png"},
+    "Sky Crate": {n:"Azure Crate", i:"8/83/Azure_Crate.png"},
+    "Corrupt Crate": {n:"Defiled Crate", i:"5/52/Defiled_Crate.png"},
+    "Crimson Crate": {n:"Hematic Crate", i:"0/02/Hematic_Crate.png"},
+    "Hallowed Crate": {n:"Divine Crate", i:"8/82/Divine_Crate.png"},
+    "Frozen Crate": {n:"Boreal Crate", i:"1/12/Boreal_Crate.png"},
+    "Ocean Crate": {n:"Seaside Crate", i:"2/26/Seaside_Crate.png"},
+    "Oasis Crate": {n:"Mirage Crate", i:"4/4e/Mirage_Crate.png"},
+    "Obsidian Crate": {n:"Hellstone Crate", i:"d/d6/Hellstone_Crate.png"}
+};
+
+let crateChances = {};
+let fishChance = 0;
+let otherChance = 0;
+let bloodEnemyChance = 0;
+let bloodLootChance = 0;
+
+// --- INITIALIZATION ---
+function initApp() {
+    buildDropdown('rod-dropdown', RODS, 'selectRod');
+    buildDropdown('bait-dropdown', BAITS, 'selectBait');
+    handleBiomeChange();
+    
+    // Close dropdowns when clicking outside
+    document.addEventListener('click', function(e) {
+        if (!e.target.closest('.custom-select')) {
+            document.querySelectorAll('.dropdown-list').forEach(el => el.classList.remove('show'));
+        }
+    });
+}
+
+function buildDropdown(id, items, callback) {
+    let html = "";
+    items.forEach(item => {
+        let subHtml = item.sub ? `<span class="sub ${item.c}">${item.sub}</span>` : "";
+        let escapedText = item.t.replace(/'/g, "\\'"); 
+        html += `<div class="dropdown-item" onclick="${callback}('${item.v}', '${escapedText}', '${item.i}')">
+            <img src="${WIKI + item.i}" onerror="this.style.display='none'">
+            <span>${item.t}</span>
+            ${subHtml}
+        </div>`;
+    });
+    document.getElementById(id).innerHTML = html;
+}
+
+// --- UI INTERACTIONS ---
+function toggleDropdown(id, event) {
+    event.stopPropagation();
+    let target = document.getElementById(id);
+    let isShowing = target.classList.contains('show');
+    
+    document.querySelectorAll('.dropdown-list').forEach(el => el.classList.remove('show'));
+    
+    if (!isShowing) {
+        target.classList.add('show');
+    }
+}
+
+function selectRod(val, text, img) {
+    selectedRodValue = val;
+    document.getElementById('rod-text').innerText = text;
+    document.getElementById('rod-img').src = WIKI + img;
+    document.getElementById('rod-dropdown').classList.remove('show');
+    update();
+}
+
+function selectBait(val, text, img) {
+    selectedBaitValue = val;
+    document.getElementById('bait-text').innerText = text;
+    document.getElementById('bait-img').src = WIKI + img;
+    document.getElementById('bait-dropdown').classList.remove('show');
+    update();
+}
+
+function toggleRodMode() {
+    rodMode = rodMode === 'manual' ? 'preset' : 'manual';
+    document.getElementById('rod').style.display = rodMode === 'manual' ? 'block' : 'none';
+    document.getElementById('rod-preset-container').style.display = rodMode === 'preset' ? 'block' : 'none';
+    document.getElementById('btn-rod-swap').innerText = rodMode === 'manual' ? '🔄 Preset' : '🔄 Manual';
+    update();
+}
+
+function toggleBaitMode() {
+    baitMode = baitMode === 'manual' ? 'preset' : 'manual';
+    document.getElementById('bait').style.display = baitMode === 'manual' ? 'block' : 'none';
+    document.getElementById('bait-preset-container').style.display = baitMode === 'preset' ? 'block' : 'none';
+    document.getElementById('btn-bait-swap').innerText = baitMode === 'manual' ? '🔄 Preset' : '🔄 Manual';
+    update();
+}
+
+function handleBiomeChange() {
+    let b = document.getElementById('biome').value;
+    let ugInput = document.getElementById('underground');
+    let ugLabel = document.getElementById('ug-label');
+    
+    let invalidBiomes = ['Ocean', 'Sky', 'Underworld'];
+    
+    if (invalidBiomes.includes(b)) {
+        ugInput.checked = false;
+        ugLabel.style.opacity = "0.3";
+        ugLabel.style.pointerEvents = "none";
+    } else {
+        ugLabel.style.opacity = "1";
+        ugLabel.style.pointerEvents = "auto";
+    }
+    update();
+}
+
+// --- CORE LOGIC ---
+function update() {
+    let bonus = 0;
+    
+    if(document.getElementById('hat').checked) bonus += 5;
+    if(document.getElementById('vest').checked) bonus += 5;
+    if(document.getElementById('pants').checked) bonus += 5;
+    if(document.getElementById('bag').checked) bonus += 10;
+    if(document.getElementById('earring').checked) bonus += 10;
+    if(document.getElementById('potion').checked) bonus += 15;
+    if(document.getElementById('bobber').checked) bonus += 10;
+    if(document.getElementById('gummy').checked) bonus += 3;
+    if(document.getElementById('tipsy').checked) bonus += 5;
+    if(document.getElementById('sit').checked) bonus += 5;
+    bonus += parseInt(document.getElementById('chum').value);
+
+    // Prut (Manual vs Preset)
+    let rodPower = 0;
+    let isChumPreset = false;
+    if (rodMode === 'preset') {
+        rodPower = parseInt(selectedRodValue.split('_')[0]);
+        if (selectedRodValue.includes('_chum')) isChumPreset = true;
+    } else {
+        rodPower = parseInt(document.getElementById('rod').value) || 0;
+    }
+
+    // Návnada (Manual vs Preset)
+    let baitPower = 0;
+    let isTruffle = false;
+    let badLuck = 0;
+    if (baitMode === 'preset') {
+        baitPower = parseInt(selectedBaitValue.split('_')[0]);
+        if (selectedBaitValue.includes('_truffle')) isTruffle = true;
+        if (selectedBaitValue.includes('_ladybug')) {
+            badLuck = baitPower === 50 ? -0.4 : -0.2; // Zlatá -0.4, Obyč -0.2
+        }
+    } else {
+        baitPower = parseInt(document.getElementById('bait').value) || 0;
+    }
+    
+    isTruffleGlobal = isTruffle;
+    document.getElementById('luck-warn').style.display = badLuck < 0 ? 'block' : 'none';
+
+    let base = rodPower + baitPower + bonus;
+
+    let time = parseFloat(document.querySelector('input[name="time"]:checked').value);
+    let moon = parseFloat(document.querySelector('input[name="moon"]:checked').value);
+    
+    let weather = 1.0;
+    if(document.getElementById('rain').checked) weather += 0.2;
+    if(document.getElementById('cloud').checked) weather += 0.1;
+
+    let water = parseInt(document.getElementById('water').value) || 300;
+    let biome = document.getElementById('biome').value;
+    let neededWater = 300;
+    if (biome === "Ocean") neededWater = 1000;
+    if (biome === "Honey") neededWater = 50;
+    
+    let pen = water < neededWater ? (water / neededWater) : 1.0;
+    document.getElementById('water-warn').style.display = water < neededWater ? 'block' : 'none';
+    if(biome === "Honey") pen *= 0.9;
+
+    let totalMultiplier = time * moon * weather * pen;
+    let preLuckBase = base * totalMultiplier;
+
+    let luck = badLuck;
+    if (document.getElementById('gnome').checked) luck += 0.2;
+    if (document.getElementById('clover').checked) luck += 0.03;
+    
+    let final = Math.floor(preLuckBase * (1 + luck));
+    final = Math.max(1, final); 
+    
+    document.getElementById('total-fp').innerText = isTruffleGlobal ? 666 : final;
+
+    // --- BLOOD MOON MECHANIKA ---
+    let bm = document.getElementById('bloodmoon').checked;
+    bloodEnemyChance = 0;
+    bloodLootChance = 0;
+    
+    if (bm && biome !== 'Underworld' && biome !== 'Honey') {
+        bloodEnemyChance = isChumPreset ? 33.33 : 16.67;
+        bloodLootChance = 1.0; 
+    }
+    
+    let availableCatchPool = (100 - bloodEnemyChance - bloodLootChance) / 100;
+
+    // --- CRATE ALGORITMUS ---
+    let rawBaseCrateChance = document.getElementById('crate_pot').checked ? 25 : 10;
+    let actualBaseCrateChance = rawBaseCrateChance * availableCatchPool;
+    
+    crateChances = { obsidian: 0, golden: 0, biome: 0, iron: 0, wood: 0 };
+    
+    if (isTruffleGlobal) {
+        document.getElementById('bar-crate').style.width = "0%";
+        document.getElementById('val-crate').innerText = "0%";
+        fishChance = 0;
+        otherChance = 0;
+        bloodEnemyChance = 0;
+        bloodLootChance = 0;
+    } else {
+        document.getElementById('bar-crate').style.width = actualBaseCrateChance + "%";
+        document.getElementById('val-crate').innerText = actualBaseCrateChance.toFixed(1) + "%";
+
+        let p_golden = Math.min(1, final / 2250);
+        let p_biome = (biome !== 'Forest' && biome !== 'Honey' && biome !== 'Underworld') ? Math.min(1, final / 1050) : 0;
+        let p_iron = Math.min(1, final / 375);
+
+        let chanceCrateIsGolden = p_golden;
+        let chanceCrateIsBiome = (1 - chanceCrateIsGolden) * p_biome;
+        let chanceCrateIsIron = (1 - chanceCrateIsGolden - chanceCrateIsBiome) * p_iron;
+        let chanceCrateIsWood = 1 - chanceCrateIsGolden - chanceCrateIsBiome - chanceCrateIsIron;
+
+        if (biome === "Underworld") {
+            crateChances.obsidian = actualBaseCrateChance * 0.20;
+            let left = actualBaseCrateChance * 0.80;
+            crateChances.golden = left * chanceCrateIsGolden;
+            crateChances.iron = left * chanceCrateIsIron;
+            crateChances.wood = left * chanceCrateIsWood;
+        } else {
+            crateChances.golden = actualBaseCrateChance * chanceCrateIsGolden;
+            crateChances.biome = actualBaseCrateChance * chanceCrateIsBiome;
+            crateChances.iron = actualBaseCrateChance * chanceCrateIsIron;
+            crateChances.wood = actualBaseCrateChance * chanceCrateIsWood;
+        }
+
+        let junkCh = 0;
+        if(final < 50) junkCh = 50 - final;
+        if(water < neededWater) junkCh = 50 + (1-pen)*50;
+        if(junkCh > 90) junkCh = 90;
+        
+        let actualJunkCh = junkCh * availableCatchPool;
+
+        let availableForFish = (100 * availableCatchPool) - actualBaseCrateChance - actualJunkCh;
+        if (availableForFish < 0) availableForFish = 0;
+        
+        otherChance = availableForFish * 0.05; 
+        fishChance = availableForFish - otherChance;
+    }
+
+    renderFish();
+}
+
+function renderFish() {
+    let b = document.getElementById('biome').value;
+    let hm = document.getElementById('hardmode').checked;
+    let bm = document.getElementById('bloodmoon').checked;
+    let ug = document.getElementById('underground').checked;
+    let list = document.getElementById('fish-list');
+    list.innerHTML = "";
+    
+    let allItems = [];
+
+    // TRUFFLE WORM OVERRIDE
+    if (isTruffleGlobal) {
+        if (b === 'Ocean') {
+            allItems = [{n: "Duke Fishron", i: "b/b6/Duke_Fishron.png", t: "boss"}];
+        } else {
+            allItems = [{n: "Nothing (Ocean Only)", i: "4/4b/Truffle_Worm.png", t: "junk"}];
+        }
+    } else {
+        let items = DB[b] || [];
+        
+        let filteredItems = items.filter(item => {
+            if (item.d === "u" && !ug) return false;
+            if (item.d === "s" && ug) return false;
+            return true;
+        });
+        
+        allItems = [...filteredItems];
+        
+        if (ug && b !== 'Honey' && b !== 'Underworld' && b !== 'Desert') {
+            allItems.push({n:"Armored Cavefish", i:"2/24/Armored_Cavefish.png", t:"fish"});
+            allItems.push({n:"Stinkfish", i:"2/2c/Stinkfish.png", t:"fish"});
+        }
+        if (ug && (b === 'Forest' || b === 'Snow')) {
+            allItems.push({n:"Specular Fish", i:"a/a0/Specular_Fish.png", t:"fish"});
+        }
+        
+        if (b !== 'Honey' && b !== 'Underworld') {
+            allItems = allItems.concat(BASE_CRATES);
+        }
+        if (b === 'Underworld') {
+            allItems = allItems.concat(BASE_CRATES);
+        }
+
+        if (bm && b !== 'Underworld' && b !== 'Honey') {
+            allItems.push({n:"Blood Moon Enemies", i:"f/fc/Wandering_Eye_Fish.png", t:"blood-enemy"});
+            allItems.push({n:"Combat Techniques", i:"f/f8/Advanced_Combat_Techniques.png", t:"blood-loot"});
+        }
+
+        allItems.push({n:"Other Drops (Pets/Tools)", i:"6/65/Zephyr_Fish.png", t:"other"});
+    }
+
+    let fishCount = allItems.filter(i => i.t === "fish").length;
+    let splitFishChance = fishCount > 0 ? (fishChance / fishCount) : 0;
+
+    allItems.sort((x, y) => {
+        let orderX = x.t === "fish" || x.t === "blood-enemy" || x.t === "blood-loot" || x.t === "other" || x.t === "boss" || x.t === "junk" ? 1 : 0;
+        let orderY = y.t === "fish" || y.t === "blood-enemy" || y.t === "blood-loot" || y.t === "other" || y.t === "boss" || y.t === "junk" ? 1 : 0;
+        return orderX - orderY;
+    });
+
+    allItems.forEach(item => {
+        let name = item.n;
+        let img = item.i;
+        let type = item.t;
+        
+        if(hm && HM_CRATES[name]) { 
+            name = HM_CRATES[name].n; 
+            img = HM_CRATES[item.n].i; 
+        }
+        
+        let chanceText = "";
+        if (type === "boss") {
+            chanceText = `<div class="chance blood">100.0 %</div>`;
+        } else if (type === "junk") {
+            chanceText = `<div class="chance lava">100.0 %</div>`;
+        } else if (type === "fish") {
+            chanceText = `<div class="fish-only">~ ${splitFishChance.toFixed(1)} %</div>`;
+        } else if (type === "blood-enemy") {
+            chanceText = `<div class="chance blood">${bloodEnemyChance.toFixed(1)} %</div>`;
+        } else if (type === "blood-loot") {
+            chanceText = `<div class="chance blood">${bloodLootChance.toFixed(1)} %</div>`;
+        } else if (type === "other") {
+            chanceText = `<div class="fish-only">~ ${otherChance.toFixed(1)} %</div>`;
+        } else if (type === "obsidian") {
+            chanceText = `<div class="chance lava">${crateChances.obsidian.toFixed(2)} %</div>`;
+        } else if (type === "golden") {
+            chanceText = `<div class="chance">${crateChances.golden.toFixed(2)} %</div>`;
+        } else if (type === "biome") {
+            chanceText = `<div class="chance">${crateChances.biome.toFixed(2)} %</div>`;
+        } else if (type === "iron") {
+            chanceText = `<div class="chance">${crateChances.iron.toFixed(2)} %</div>`;
+        } else if (type === "wood") {
+            chanceText = `<div class="chance">${crateChances.wood.toFixed(2)} %</div>`;
+        }
+        
+        let div = document.createElement('div');
+        div.className = 'fish-item';
+        div.innerHTML = `
+            <img src="${WIKI+img}" onerror="this.style.display='none';this.insertAdjacentHTML('afterend','<span style=\\'font-size:24px\\'>🐟</span>')">
+            <span>${name}</span>
+            ${chanceText}
+        `;
+        list.appendChild(div);
+    });
+}
+</script>
+</body>
+</html>
